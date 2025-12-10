@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Matters | Vet & Grooming</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pet-primary': '#FF6B6B',   // Coral Red
+                        'pet-secondary': '#4ECDC4', // Teal
+                        'pet-accent': '#FFE66D',    // Sunny Yellow
+                        'pet-dark': '#292F36',      // Dark Gray
+                        'pet-light': '#F7FFF7',     // Off White
+                    },
+                    fontFamily: {
+                        'heading': ['Fredoka', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF6B6B;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ee5253;
+        }
+
+        /* Smooth Scroll Behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Animation Classes for Intersection Observer */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Pattern Background */
+        .paw-pattern {
+            background-color: #F7FFF7;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FF6B6B' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="font-body text-pet-dark bg-pet-light antialiased overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-pet-primary rounded-full flex items-center justify-center text-white">
+                        <i data-lucide="paw-print" class="w-6 h-6"></i>
+                    </div>
+                    <span class="font-heading font-bold text-2xl text-pet-dark">Pet <span class="text-pet-primary">Matters</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#home" class="font-bold text-pet-dark hover:text-pet-primary transition">Home</a>
+                    <a href="#services" class="font-bold text-pet-dark hover:text-pet-primary transition">Services</a>
+                    <a href="#doorstep" class="font-bold text-pet-dark hover:text-pet-primary transition">Doorstep Care</a>
+                    <a href="#contact" class="bg-pet-secondary hover:bg-teal-500 text-white px-6 py-2 rounded-full font-bold shadow-lg transition transform hover:-translate-y-0.5">Book Now</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-pet-dark hover:text-pet-primary focus:outline-none">
+                        <i data-lucide="menu" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-pet-primary hover:bg-gray-50">Home</a>
+                <a href="#services" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-pet-primary hover:bg-gray-50">Services</a>
+                <a href="#doorstep" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-pet-primary hover:bg-gray-50">Doorstep Care</a>
+                <a href="#contact" class="block mt-4 w-full text-center bg-pet-primary text-white px-4 py-3 rounded-xl font-bold">Book Appointment</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden paw-pattern">
+        <!-- Animated Blobs Background -->
+        <div class="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div class="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-pet-primary rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-4000"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                
+                <!-- Text Content -->
+                <div class="lg:w-1/2 text-center lg:text-left">
+                    <div class="inline-block bg-white px-4 py-1 rounded-full shadow-sm mb-4 border border-gray-100">
+                        <span class="text-pet-primary font-bold text-sm tracking-wide">Serving Tricity: Chandigarh • Mohali • Panchkula</span>
+                    </div>
+                    <h1 class="font-heading text-5xl lg:text-7xl font-bold leading-tight mb-6 text-pet-dark">
+                        Happy Pets, <br/>
+                        <span class="text-pet-primary">Happy Homes.</span>
+                    </h1>
+                    <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                        Top-tier veterinary care and professional grooming services delivered to your doorstep or at our vibrant clinic. Because your pet matters to us.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#contact" class="px-8 py-4 bg-pet-primary text-white rounded-full font-bold text-lg shadow-lg hover:bg-red-500 transition transform hover:scale-105 flex items-center justify-center gap-2">
+                            <i data-lucide="calendar"></i> Book Visit
+                        </a>
+                        <a href="tel:+911234567890" class="px-8 py-4 bg-white text-pet-dark border-2 border-gray-200 rounded-full font-bold text-lg hover:border-pet-secondary hover:text-pet-secondary transition flex items-center justify-center gap-2">
+                            <i data-lucide="phone"></i> Call Us
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Image Illustration (CSS Constructed) -->
+                <div class="lg:w-1/2 relative">
+                    <div class="relative w-full aspect-square max-w-md mx-auto">
+                        <!-- Main Circle -->
+                        <div class="absolute inset-0 bg-pet-secondary rounded-full opacity-10 animate-pulse"></div>
+                        <div class="absolute inset-4 bg-white rounded-full shadow-2xl flex items-center justify-center overflow-hidden border-8 border-white">
+                            <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Happy Cat" class="object-cover w-full h-full transform hover:scale-110 transition duration-700">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features / Services Grid -->
+    <section id="services" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="text-pet-secondary font-bold tracking-wider uppercase">Our Services</span>
+                <h2 class="font-heading text-4xl font-bold mt-2 mb-4">Everything Your Pet Needs</h2>
+                <div class="w-20 h-1 bg-pet-primary mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="bg-gray-50 rounded-3xl p-8 hover:bg-pet-light transition-colors duration-300 border border-gray-100 hover:border-pet-secondary group reveal">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-200 transition">
+                        <i data-lucide="stethoscope" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-3">Veterinary Care</h3>
+                    <p class="text-gray-600 mb-4">Comprehensive health checks, vaccinations, and treatments by experienced vets in Chandigarh.</p>
+                    <a href="#" class="text-blue-600 font-bold hover:underline flex items-center gap-1">Learn more <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="bg-gray-50 rounded-3xl p-8 hover:bg-pet-light transition-colors duration-300 border border-gray-100 hover:border-pet-primary group reveal" style="transition-delay: 100ms">
+                    <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-red-200 transition">
+                        <i data-lucide="scissors" class="w-8 h-8 text-pet-primary"></i>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-3">Professional Grooming</h3>
+                    <p class="text-gray-600 mb-4">Baths, haircuts, nail trimming, and spa treatments to make your pet look and feel their best.</p>
+                    <a href="#" class="text-pet-primary font-bold hover:underline flex items-center gap-1">Learn more <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="bg-gray-50 rounded-3xl p-8 hover:bg-pet-light transition-colors duration-300 border border-gray-100 hover:border-pet-accent group reveal" style="transition-delay: 200ms">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-yellow-200 transition">
+                        <i data-lucide="bone" class="w-8 h-8 text-yellow-600"></i>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-3">Dental & Nutrition</h3>
+                    <p class="text-gray-600 mb-4">Oral hygiene care and customized diet plans to ensure longevity and vitality.</p>
+                    <a href="#" class="text-yellow-600 font-bold hover:underline flex items-center gap-1">Learn more <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Doorstep Service Highlight -->
+    <section id="doorstep" class="py-20 bg-pet-secondary relative overflow-hidden">
+        <!-- Decorative waves -->
+        <div class="absolute top-0 w-full overflow-hidden leading-none rotate-180">
+            <svg class="relative block w-[calc(100%+1.3px)] h-[50px]" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="fill-white"></path>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-10">
+            <div class="bg-white rounded-3xl p-8 lg:p-12 shadow-2xl flex flex-col lg:flex-row items-center gap-12 reveal">
+                <div class="lg:w-1/2">
+                    <div class="inline-block bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full text-sm font-bold mb-4">
+                        <i data-lucide="truck" class="inline w-4 h-4 mr-1"></i> We Come To You!
+                    </div>
+                    <h2 class="font-heading text-3xl lg:text-5xl font-bold mb-6 text-pet-dark">
+                        Busy Schedule? <br>
+                        <span class="text-pet-primary">Try Doorstep Service</span>
+                    </h2>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-start gap-3">
+                            <div class="mt-1 bg-green-100 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-green-600"></i></div>
+                            <p class="text-gray-700"><strong>Stress-free:</strong> No travel anxiety for your pet.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="mt-1 bg-green-100 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-green-600"></i></div>
+                            <p class="text-gray-700"><strong>Convenient:</strong> Save time and skip the traffic.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="mt-1 bg-green-100 p-1 rounded-full"><i data-lucide="check" class="w-4 h-4 text-green-600"></i></div>
+                            <p class="text-gray-700"><strong>Full Service:</strong> Equipped mobile van for checkups & grooming.</p>
+                        </li>
+                    </ul>
+                    <a href="#contact" class="inline-block px-8 py-4 bg-pet-dark text-white rounded-full font-bold hover:bg-gray-800 transition shadow-lg">
+                        Schedule Home Visit
+                    </a>
+                </div>
+                <div class="lg:w-1/2 relative">
+                    <div class="aspect-video rounded-2xl overflow-hidden shadow-lg border-4 border-yellow-200">
+                        <!-- Using a different image for the van/doorstep concept -->
+                        <img src="data:image/jpeg;base64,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" alt="Dog being groomed" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 bg-pet-accent p-6 rounded-full shadow-xl hidden md:block animate-bounce">
+                        <span class="text-2xl font-bold text-pet-dark">100%<br>Safe</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+         <!-- Bottom Wave -->
+         <div class="absolute bottom-0 w-full overflow-hidden leading-none">
+            <svg class="relative block w-[calc(100%+1.3px)] h-[50px]" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="fill-white transform rotate-180 origin-center"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="py-20 bg-pet-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-6 text-center">
+                <div class="p-6 reveal">
+                    <h3 class="text-4xl font-heading font-bold text-pet-primary mb-2">5k+</h3>
+                    <p class="font-bold text-gray-700">Happy Pets</p>
+                </div>
+                <div class="p-6 reveal" style="transition-delay: 100ms">
+                    <h3 class="text-4xl font-heading font-bold text-pet-secondary mb-2">10+</h3>
+                    <p class="font-bold text-gray-700">Expert Vets</p>
+                </div>
+                <div class="p-6 reveal" style="transition-delay: 200ms">
+                    <h3 class="text-4xl font-heading font-bold text-pet-accent mb-2">3</h3>
+                    <p class="font-bold text-gray-700">Cities Covered</p>
+                </div>
+                <div class="p-6 reveal" style="transition-delay: 300ms">
+                    <h3 class="text-4xl font-heading font-bold text-pet-dark mb-2">24/7</h3>
+                    <p class="font-bold text-gray-700">Emergency Support</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Map -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row gap-12">
+                <!-- Contact Form -->
+                <div class="lg:w-1/2 reveal">
+                    <h2 class="font-heading text-4xl font-bold mb-4">Book an Appointment</h2>
+                    <p class="text-gray-600 mb-8">Fill out the form below and we will get back to you within 30 minutes.</p>
+                    
+                    <form class="space-y-4" onsubmit="event.preventDefault(); alert('Thanks for your request! We will contact you shortly.');">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" placeholder="Pet's Name" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-pet-secondary focus:ring-1 focus:ring-pet-secondary transition">
+                            <select class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-pet-secondary focus:ring-1 focus:ring-pet-secondary transition text-gray-500">
+                                <option>Dog</option>
+                                <option>Cat</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <input type="text" placeholder="Your Name" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-pet-secondary focus:ring-1 focus:ring-pet-secondary transition">
+                        <input type="tel" placeholder="Phone Number" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-pet-secondary focus:ring-1 focus:ring-pet-secondary transition">
+                        
+                        <select class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-pet-secondary focus:ring-1 focus:ring-pet-secondary transition text-gray-500">
+                            <option>Service Type: Clinic Visit</option>
+                            <option>Service Type: Doorstep Grooming</option>
+                            <option>Service Type: Doorstep Vet Check</option>
+                        </select>
+
+                        <div class="p-4 border border-dashed border-gray-300 rounded-xl bg-yellow-50">
+                            <label class="flex items-center space-x-2 text-gray-700 cursor-pointer">
+                                <input type="checkbox" class="form-checkbox text-pet-primary rounded focus:ring-pet-primary">
+                                <span class="text-sm">I am located in Chandigarh, Mohali, or Panchkula</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-pet-primary text-white font-bold py-4 rounded-xl hover:bg-red-500 transition shadow-lg transform hover:-translate-y-1">
+                            Confirm Booking
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Info -->
+                <div class="lg:w-1/2 bg-pet-dark text-white rounded-3xl p-8 lg:p-12 shadow-2xl reveal relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h3 class="font-heading text-3xl font-bold mb-8">Get in Touch</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="bg-white/10 p-3 rounded-lg"><i data-lucide="map-pin" class="text-pet-secondary"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Main Clinic</h4>
+                                    <p class="text-gray-300">Sector 35, Chandigarh<br>Serving Mohali & Panchkula</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start gap-4">
+                                <div class="bg-white/10 p-3 rounded-lg"><i data-lucide="phone" class="text-pet-primary"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Phone</h4>
+                                    <p class="text-gray-300">+91 98765 43210</p>
+                                    <p class="text-sm text-gray-400">Available 9 AM - 8 PM</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-4">
+                                <div class="bg-white/10 p-3 rounded-lg"><i data-lucide="mail" class="text-pet-accent"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Email</h4>
+                                    <p class="text-gray-300">care@petmatters.in</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 pt-8 border-t border-gray-700">
+                            <p class="font-heading font-bold mb-4">Follow us</p>
+                            <div class="flex gap-4">
+                                <a href="#" class="bg-white/10 p-2 rounded-full hover:bg-pet-primary transition"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                                <a href="#" class="bg-white/10 p-2 rounded-full hover:bg-pet-secondary transition"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                                <a href="#" class="bg-white/10 p-2 rounded-full hover:bg-pet-accent transition"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Decorative Circle behind contact -->
+                    <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white py-8 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="paw-print" class="w-5 h-5 text-pet-primary"></i>
+                <span class="font-bold text-pet-dark">Pet Matters</span>
+            </div>
+            <p class="text-sm text-gray-500 text-center">© 2024 Pet Matters. All rights reserved. Made with <i data-lucide="heart" class="inline w-3 h-3 text-red-500 fill-current"></i> in Chandigarh.</p>
+        </div>
+    </footer>
+
+    <!-- Sticky Mobile Call Button -->
+    <a href="tel:+911234567890" class="fixed bottom-6 right-6 md:hidden bg-green-500 text-white p-4 rounded-full shadow-lg z-50 animate-bounce">
+        <i data-lucide="phone" class="w-6 h-6"></i>
+    </a>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on link click
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Intersection Observer for Scroll Animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
